@@ -159,26 +159,8 @@
 if (!localStorage.getItem('bus_user_id')) localStorage.setItem('bus_user_id', 'user_' + Math.random().toString(36).substr(2, 9));
 const userId = localStorage.getItem('bus_user_id');
 
-// --- 2026年 祝日リスト（土日は自動判定されるため、祝日および振替休日のみ定義） ---
-const holidays2026 = [
-    "2026-01-01", "2026-01-02", "2026-01-12",
-    "2026-02-11", "2026-02-23",
-    "2026-03-20",
-    "2026-04-29",
-    "2026-05-03", "2026-05-04", "2026-05-05", "2026-05-06",
-    "2026-07-20",
-    "2026-08-11",
-    "2026-09-21", "2026-09-22", "2026-09-23",
-    "2026-10-12",
-    "2026-11-03", "2026-11-23"
-];
-
-function isHoliday(date) { 
-    const day = date.getDay(); 
-    if (day === 0 || day === 6) return true; // 土日の判定
-    const ymd = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, '0') + "-" + String(date.getDate()).padStart(2, '0');
-    return holidays2026.includes(ymd); // 祝日の判定
-}
+const holidays2026 = ["2026-01-01", "2026-01-02", "2026-01-12", "2026-02-11", "2026-02-23", "2026-03-20", "2026-04-29", "2026-05-03", "2026-05-04", "2026-05-05", "2026-05-06", "2026-07-20", "2026-08-11", "2026-09-21", "2026-09-22", "2026-09-23", "2026-10-12", "2026-11-03", "2026-11-23"];
+function isHoliday(date) { const day = date.getDay(); if (day === 0 || day === 6) return true; const ymd = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, '0') + "-" + String(date.getDate()).padStart(2, '0'); return holidays2026.includes(ymd); }
 
 const parseTimes = (times, stopName) => times.map(t => ({ time: t.replace(/[;,,]/g, ':').trim().padStart(5, '0'), stop: stopName }));
 
@@ -193,7 +175,12 @@ const masterData = {
             ].sort((x,y) => x.time.localeCompare(y.time)) }
         ],
         univ: [
-            { id: 'u1', stop: '3番のりば', price: '200', dest: '南草津駅 行 (直行)', times: parseTimes(["10:50","11:50","12:25","12:30","12:43","12:50","13:10","13:30","13:50","14:10","14:30","14:40","14:50","14:53","14:58","15:03","15:10","15:20","15:30","15:40","15:50","16:00","16:10","16:20","16:30","16:37","16:40","16:43","16:47","16:50","16:53","16:57","17:03","17:15","17:20","17:40","17:50","18:05","18:20","18:23","18:28","18:33","18:38","18:48","18:58","19:03","19:18","19:33","19:48","20:08","20:45"], "3番") },
+            { id: 'u1', stop: '3番のりば', price: '200', dest: '南草津駅 行 (直行)', times: parseTimes([
+                "10:50","11:30","11:50","11:55","12:25","12:40","12:45","12:55","13:10","13:30","13:50","14:00","14:10","14:30","14:50","14:55",
+                "15:05","15:10","15:15","15:30","15:45","16:00","16:10","16:20","16:25","16:30","16:35","16:40","16:45","16:50","16:55",
+                "17:00","17:15","17:30","17:40","17:55","18:05","18:25","18:35","18:45","18:50","18:55","19:00","19:05","19:10","19:15",
+                "19:25","19:40","19:45"
+            ], "3番").sort((x,y) => x.time.localeCompare(y.time)) },
             { id: 'u2', stop: '2番のりば', price: '270', dest: '南草津駅 行 (各停)', times: parseTimes(["7:00","7:15","8:05","8:35","9:05","9:25","9:35","9:45","10:05","10:40","10:45","10:50","11:05","11:35","11:50","12:05","12:25","12:30","12:35","12:43","12:50","13:05","13:10","13:30","13:35","13:45","13:50","14:05","14:10","14:30","14:35","14:40","14:50","14:53","14:55","14:58","15:03","15:05","15:10","15:20","15:30","15:35","15:40","15:45","15:50","16:00","16:05","16:10","16:20","16:30","16:37","16:40","16:40","16:43","16:45","16:47","16:50","16:53","16:57","17:03","17:05","17:10","17:15","17:20","17:20","17:25","17:35","17:40","17:40","17:50","17:55","18:05","18:10","18:20","18:23","18:25","18:28","18:33","18:35","18:38","18:40","18:48","18:55","18:58","19:03","19:05","19:10","19:18","19:20","19:25","19:33","19:35","19:40","19:48","19:50","19:55","20:05","20:10","20:20","20:25","20:40","20:45","20:50","20:55","21:10","21:25","21:40","21:50","22:00","22:40"], "2番") }
         ]
     },
@@ -252,121 +239,4 @@ function setBase(base) {
     routes.forEach(route => {
         const btn = document.createElement('button');
         btn.className = 'tab-btn';
-        btn.innerHTML = `${route.stop}<br><small>${route.price}円</small>`;
-        btn.onclick = () => setRoute(route.id);
-        btn.id = `btn-${route.id}`;
-        routeTabs.appendChild(btn);
-    });
-    setRoute(routes[0].id);
-}
-
-function setRoute(routeId) {
-    currentRouteId = routeId;
-    const routes = masterData[currentTimetable][currentBase];
-    const route = routes.find(r => r.id === routeId);
-    routes.forEach(r => {
-        const el = document.getElementById(`btn-${r.id}`);
-        if(el) el.classList.toggle('active', r.id === routeId);
-    });
-    const p = document.getElementById('price-display');
-    p.innerText = `${route.price}円`;
-    p.style.background = route.price === '200' ? 'var(--shuttle-green)' : 'var(--bus-blue)';
-    document.getElementById('stop-display').innerText = route.stop;
-    document.getElementById('dest-display').innerText = route.dest;
-    updateDisplay();
-}
-
-function updateDisplay() {
-    const now = new Date();
-    const nowStr = String(now.getHours()).padStart(2, '0') + ":" + String(now.getMinutes()).padStart(2, '0');
-    const route = masterData[currentTimetable][currentBase].find(r => r.id === currentRouteId);
-    
-    if (!route || route.times.length === 0) {
-        document.getElementById('countdown').innerHTML = `<div style="font-size:1.4rem; opacity:0.5; padding:10px;">本日は運休です</div>`;
-        document.getElementById('departed-container').innerHTML = "";
-        return;
-    }
-    
-    let upcoming = route.times.filter(t => t.time > nowStr);
-    const departedContainer = document.getElementById('departed-container');
-    let departedHtml = "";
-    route.times.forEach(t => {
-        const [h, m] = t.time.split(':');
-        const target = new Date(); target.setHours(parseInt(h), parseInt(m), 0, 0);
-        const diff = now - target;
-        if (diff > 0 && diff <= 300000) {
-            const dMin = Math.floor(diff / 60000);
-            const dSec = Math.floor((diff % 60000) / 1000);
-            departedHtml += `<div class="departed-item"><span>${t.time}発 (${t.stop})</span><span>${dMin}分${dSec}秒前</span></div>`;
-        }
-    });
-    departedContainer.innerHTML = departedHtml;
-
-    if (upcoming.length === 0) {
-        document.getElementById('countdown').innerHTML = `<div style="font-size:1.4rem; opacity:0.5; padding:10px;">また明日！</div>`;
-        document.getElementById('current-stop-detail').innerHTML = "";
-    } else {
-        const first = upcoming[0];
-        const [h, m] = first.time.split(':');
-        const target = new Date(); target.setHours(parseInt(h), parseInt(m), 0, 0);
-        const diff = target - now;
-        const min = Math.floor(diff / 60000);
-        const sec = Math.floor((diff % 60000) / 1000);
-        document.getElementById('countdown').innerHTML = `${min}<span>分</span>${sec}<span>秒</span>`;
-        document.getElementById('current-stop-detail').innerHTML = `<div style="font-size:1.1rem; font-weight:800; margin-bottom:8px;">${first.time} 発</div><span style="background:var(--rit-red); color:white; padding:6px 18px; border-radius:12px; font-weight:bold;">${first.stop}</span>`;
-        const updateRow = (idx, tId, sId, dId) => {
-            const b = upcoming[idx];
-            if (b) {
-                document.getElementById(tId).innerText = b.time;
-                document.getElementById(sId).innerHTML = `<span style="background:rgba(0,0,0,0.05); padding:2px 8px; border-radius:6px; font-size:0.8rem; margin-left:8px;">${b.stop}</span>`;
-                const [th, tm] = b.time.split(':');
-                const tt = new Date(); tt.setHours(parseInt(th), parseInt(tm), 0, 0);
-                document.getElementById(dId).innerText = `あと ${Math.floor((tt - now)/60000)}分`;
-            } else {
-                document.getElementById(tId).innerText = idx === 1 ? "終バス" : "--:--";
-                document.getElementById(sId).innerHTML = ""; document.getElementById(dId).innerText = "";
-            }
-        };
-        updateRow(1, 'time2', 'stop2', 'diff2');
-        updateRow(2, 'time3', 'stop3', 'diff3');
-    }
-    checkDelayStatus(route);
-}
-
-function openReport() {
-    document.getElementById('report-modal').style.display = 'flex';
-    const grid = document.getElementById('opt-route-grid'); grid.innerHTML = '';
-    masterData[currentTimetable][currentBase].forEach(r => {
-        const btn = document.createElement('button'); btn.className = 'opt-btn'; btn.innerText = r.stop;
-        btn.onclick = () => { reportData.route = r.id; Array.from(grid.children).forEach(b => b.style.borderColor = "transparent"); btn.style.borderColor = "var(--rit-red)"; };
-        if(r.id === currentRouteId) { btn.style.borderColor = "var(--rit-red)"; reportData.route = r.id; }
-        grid.appendChild(btn);
-    });
-}
-function closeReport() { document.getElementById('report-modal').style.display = 'none'; }
-function selectOpt(type, value) { if (type === 'delay') { reportData.delay = value; document.querySelectorAll('#report-modal .opt-btn').forEach(b => b.style.borderColor = "transparent"); event.target.style.borderColor = "var(--rit-red)"; } }
-function askCustomDelay() { const val = prompt("遅延時間（分）"); if (val) { reportData.delay = val; selectOpt('delay', val); } }
-function submitReport() {
-    if (!reportData.route || !reportData.delay) { alert("項目を選択してください"); return; }
-    let reports = JSON.parse(localStorage.getItem('bus_reports') || '[]');
-    reports = reports.filter(r => !(r.userId === userId && r.route === reportData.route));
-    reports.push({ userId: userId, timestamp: Date.now(), route: reportData.route, delay: reportData.delay });
-    localStorage.setItem('bus_reports', JSON.stringify(reports));
-    alert("報告ありがとうございます！"); closeReport();
-}
-function checkDelayStatus(currentRoute) {
-    const now = Date.now();
-    const activeReports = (JSON.parse(localStorage.getItem('bus_reports') || '[]')).filter(r => r.route === currentRoute.id && (now - r.timestamp) < 600000);
-    const seenUsers = new Set(); const uniqueReports = [];
-    activeReports.sort((a,b) => b.timestamp - a.timestamp).forEach(r => { if (!seenUsers.has(r.userId)) { seenUsers.add(r.userId); uniqueReports.push(r); }});
-    const alertBox = document.getElementById('delay-alert-container');
-    if (uniqueReports.length >= 1) {
-        alertBox.style.display = 'block';
-        const avg = Math.round(uniqueReports.reduce((acc, curr) => acc + parseInt(curr.delay), 0) / uniqueReports.length);
-        alertBox.innerText = `⚠️ 遅延報告あり：約${avg}分の遅れ`;
-    } else { alertBox.style.display = 'none'; }
-}
-init();
-</script>
-</body>
-</html>
+        btn.innerHTML = `${route.stop}<br><small>${rout
