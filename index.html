@@ -142,6 +142,12 @@
             from { opacity: 0; transform: scale(0.8); }
             to { opacity: 1; transform: scale(1); }
         }
+
+        /* アプリ化方法（フローチャート）用スタイル */
+        .step-item { display: flex; align-items: flex-start; margin-bottom: 18px; }
+        .step-num { background: var(--rit-red); color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: 900; font-size: 0.85rem; margin-right: 12px; flex-shrink: 0; margin-top: 2px; }
+        #install-android .step-num { background: var(--shuttle-green); }
+        .step-text { font-size: 0.95rem; line-height: 1.6; color: var(--text-main); }
     </style>
 </head>
 <body>
@@ -152,6 +158,7 @@
     <div class="sidebar-header">MENU</div>
     <div class="menu-item" onclick="navigate('home')">ホーム</div>
     <div class="menu-item" onclick="navigate('timetable')">時刻表一覧</div>
+    <div class="menu-item" onclick="navigate('install')">アプリ化方法</div>
     <div class="menu-item" onclick="navigate('notice')">お知らせ</div>
 </div>
 
@@ -232,10 +239,60 @@
         <div id="table-container" class="card table-card"></div>
     </div>
 
-    <!-- ======== ページ3：お知らせ ======== -->
+    <!-- ======== ページ3：アプリ化方法 ======== -->
+    <div id="page-install" class="page">
+        <div class="section-label">お使いのスマートフォンを選択</div>
+        <div class="tabs">
+            <button id="tab-ios" class="tab-btn active" onclick="switchInstallTab('ios')">iPhone (Safari)</button>
+            <button id="tab-android" class="tab-btn" onclick="switchInstallTab('android')">Android (Chrome)</button>
+        </div>
+        
+        <div class="card" id="install-ios" style="text-align: left; padding: 25px 20px;">
+            <h3 style="color: var(--rit-red); margin-top: 0; margin-bottom: 20px; font-size: 1.1rem;">iPhoneでの追加手順</h3>
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-text">画面下部の <b>共有ボタン</b>（四角から上矢印が飛び出ているマーク）をタップします。</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-text">メニューを少し下にスクロールし、<b>「ホーム画面に追加」</b>をタップします。</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-text">画面右上の<b>「追加」</b>をタップすると、ホーム画面にアプリとして追加されます！</div>
+            </div>
+        </div>
+
+        <div class="card" id="install-android" style="text-align: left; padding: 25px 20px; display: none;">
+            <h3 style="color: var(--shuttle-green); margin-top: 0; margin-bottom: 20px; font-size: 1.1rem;">Androidでの追加手順</h3>
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-text">画面下部に<b>「ホーム画面に追加」</b>という案内が出た場合は、それをタップします。</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-text">案内が出ない場合は、画面右上の <b>メニューボタン</b>（︙）をタップします。</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-text">メニューから<b>「ホーム画面に追加」</b>を選び、<b>「追加」</b>をタップすると完了です！</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======== ページ4：お知らせ ======== -->
     <div id="page-notice" class="page">
+        <div class="card" style="text-align: left; line-height: 1.8; margin-bottom: 15px;">
+            <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 0;">アプリ化について</h2>
+            <p style="font-size: 0.95rem;">
+                当サイトをアプリ化いたしました！<br>
+                スマホのホーム画面に追加していただくことで、検索する手間なくすぐにお開きいただけます。Web上で動作するためデータ容量も軽く、手軽にお使いいただけます。<br>
+                設定手順はメニューの<a href="#" onclick="navigate('install'); return false;" style="color: var(--bus-blue); font-weight: bold; text-decoration: underline;">アプリ化方法</a>よりご覧ください。
+            </p>
+        </div>
+
         <div class="card" style="text-align: left; line-height: 1.8;">
-            <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 0;">お知らせ</h2>
+            <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 0;">管理人より</h2>
             <p style="font-size: 0.95rem;">
                 当ウェブサイトをご利用いただきありがとうございます！<br>
                 管理人のオーガです！<br>
@@ -349,8 +406,8 @@ function init() {
 
 // --- ポップアップロジック ---
 function checkPopups() {
-    // 1. テキストポップアップ (2026/12/18 23:59:59 まで表示)
-    const textPopupEndDate = new Date('2026-12-18T23:59:59');
+    // 1. テキストポップアップ (2026/12/26 23:59:59 まで表示)
+    const textPopupEndDate = new Date('2026-12-26T23:59:59');
     if (new Date() <= textPopupEndDate) {
         // セッション中1回のみ表示
         if (!sessionStorage.getItem('text_popup_seen')) {
@@ -388,7 +445,8 @@ function showTextPopup() {
         <div style="padding: 25px 20px; text-align: left; line-height: 1.6;">
             <h3 style="color: var(--rit-red); margin-top: 0; font-size: 1.2rem;">お知らせ</h3>
             <p style="font-weight: bold; font-size: 0.95rem;">左上のメニューより「時刻表一覧」、「お知らせ」を実装しました！</p>
-            <p style="text-align: right; font-size: 0.8rem; color: var(--text-sub); margin-bottom: 0; margin-top: 15px;">2026/12/11</p>
+            <p style="font-weight: bold; font-size: 0.95rem; margin-top: 10px; color: var(--bus-blue);">アプリ化しました！くわしくはお知らせをご覧ください。</p>
+            <p style="text-align: right; font-size: 0.8rem; color: var(--text-sub); margin-bottom: 0; margin-top: 15px;">2026/12/12</p>
         </div>
     `;
     
@@ -473,6 +531,17 @@ function navigate(pageId) {
     } else if (pageId === 'timetable') {
         renderTimetableTable();
     }
+}
+
+// --- アプリ化方法タブ切り替え ---
+function switchInstallTab(os) {
+    document.getElementById('tab-ios').classList.remove('active');
+    document.getElementById('tab-android').classList.remove('active');
+    document.getElementById('install-ios').style.display = 'none';
+    document.getElementById('install-android').style.display = 'none';
+    
+    document.getElementById('tab-' + os).classList.add('active');
+    document.getElementById('install-' + os).style.display = 'block';
 }
 
 // --- タブ・状態操作 ---
