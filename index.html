@@ -40,7 +40,7 @@
             background-attachment: fixed;
             min-height: 100vh;
             margin: 0;
-            padding: env(safe-area-inset-top) 16px 16px 40px; /* 余白調整 */
+            padding: env(safe-area-inset-top) 16px 16px 40px;
             color: var(--text-main);
             display: flex;
             justify-content: center;
@@ -114,6 +114,29 @@
         .tt-table td { padding: 10px 8px; border-bottom: 1px solid rgba(0,0,0,0.1); vertical-align: top; line-height: 1.6; max-width: 200px; white-space: normal; }
         .tt-table td.hour-col { font-weight: 900; text-align: center; color: var(--rit-red); font-size: 1rem; width: 40px; }
         .min-joint { color: var(--joint-gold); font-weight: 900; }
+
+        /* ポップアップ用スタイル */
+        #popup-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 2000;
+            justify-content: center; align-items: center;
+        }
+        #popup-content {
+            background: var(--card-bg); width: 90%; max-width: 400px;
+            border-radius: 24px; position: relative; box-shadow: var(--shadow);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+        }
+        .popup-close {
+            position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.1);
+            border: none; width: 30px; height: 30px; border-radius: 50%;
+            font-size: 1.2rem; font-weight: bold; color: var(--text-main);
+            cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
     </style>
 </head>
 <body>
@@ -122,15 +145,20 @@
 <div id="sidebar-overlay" onclick="closeMenu()"></div>
 <div id="sidebar">
     <div class="sidebar-header">MENU</div>
-    <div class="menu-item" onclick="navigate('home')">🏠 ホーム</div>
-    <div class="menu-item" onclick="navigate('timetable')">📅 時刻表一覧</div>
-    <div class="menu-item" onclick="navigate('notice')">📢 お知らせ</div>
+    <div class="menu-item" onclick="navigate('home')">ホーム</div>
+    <div class="menu-item" onclick="navigate('timetable')">時刻表一覧</div>
+    <div class="menu-item" onclick="navigate('notice')">お知らせ</div>
+</div>
+
+<!-- ポップアップ -->
+<div id="popup-overlay">
+    <div id="popup-content"></div>
 </div>
 
 <div class="container">
     <header>
         <button class="hamburger-btn" onclick="openMenu()">☰</button>
-        <h1>RITSUMEI MINAKUSA</h1>
+        <h1>RITSUMEI MINAKUSA BUS GUIDE</h1>
     </header>
 
     <!-- ======== ページ1：ホーム ======== -->
@@ -177,6 +205,8 @@
             </div>
             <div id="departed-container" class="departed-list"></div>
         </div>
+        
+        <div style="text-align: center; margin-top: 30px; font-size: 0.7rem; color: var(--text-sub); font-weight: bold;">Data Version: 2026.12.8 改正対応 (2026 Cal)</div>
     </div>
 
     <!-- ======== ページ2：時刻表一覧 ======== -->
@@ -194,7 +224,6 @@
             <button id="base-univ-tbl" class="tab-btn tbl-base-btn" onclick="setBase('univ')">立命館大学発</button>
         </div>
 
-        <!-- テーブル描画エリア -->
         <div id="table-container" class="card table-card"></div>
     </div>
 
@@ -208,7 +237,7 @@
                 ご意見、相談等ありましたら以下のメールアドレスまでお願い致します。
             </p>
             <p style="font-weight: 900; word-break: break-all; margin: 25px 0;">
-                <a href="mailto:dora26tiger@leto.eonet.ne.jp" style="color: var(--bus-blue); text-decoration: none;">✉️ dora26tiger@leto.eonet.ne.jp</a>
+                <a href="mailto:bkc-busguide26@leto.eonet.ne.jp" style="color: var(--bus-blue); text-decoration: none;">bkc-busguide26@leto.eonet.ne.jp</a>
             </p>
             <hr style="border: none; border-top: 1px dashed rgba(0,0,0,0.1); margin: 25px 0 15px;">
             <p style="font-size: 0.75rem; color: var(--text-sub); font-weight: bold;">
@@ -220,7 +249,7 @@
 </div>
 
 <script>
-// --- データ定義・祝日判定 ---
+// --- 祝日判定 ---
 const holidays2026 = ["2026-01-01", "2026-01-02", "2026-01-12", "2026-02-11", "2026-02-23", "2026-03-20", "2026-04-29", "2026-05-03", "2026-05-04", "2026-05-05", "2026-05-06", "2026-07-20", "2026-08-11", "2026-09-21", "2026-09-22", "2026-09-23", "2026-10-12", "2026-11-03", "2026-11-23"];
 function isHoliday(date) { 
     const day = date.getDay(); 
@@ -275,7 +304,14 @@ let currentBase = 'station';
 let currentRouteId = '';
 let displayInterval = null;
 
-window.onload = function() { init(); };
+// --- ポップアップ管理 ---
+let popupQueue = [];
+let isPopupShowing = false;
+
+window.onload = function() { 
+    init(); 
+    checkPopups();
+};
 
 function init() {
     const now = new Date();
@@ -285,12 +321,104 @@ function init() {
     updateTimetableButtons();
     setBase(currentBase);
     
-    // カウントダウンのみ1秒ごとに更新
     displayInterval = setInterval(() => {
         if(document.getElementById('page-home').classList.contains('active')) {
             updateHomeDisplay();
         }
     }, 1000);
+}
+
+// --- ポップアップロジック ---
+function checkPopups() {
+    // 1. テキストポップアップ (2026/12/18 23:59:59 まで表示)
+    const textPopupEndDate = new Date('2026-12-18T23:59:59');
+    if (new Date() <= textPopupEndDate) {
+        // セッション中1回のみ表示
+        if (!sessionStorage.getItem('text_popup_seen')) {
+            popupQueue.push({ type: 'text' });
+        }
+    }
+
+    // 2. 画像ポップアップ (10%の確率)
+    if (Math.random() < 0.1) {
+        popupQueue.push({ type: 'image' });
+    }
+
+    showNextPopup();
+}
+
+function showNextPopup() {
+    if (isPopupShowing || popupQueue.length === 0) return;
+    
+    isPopupShowing = true;
+    const popup = popupQueue.shift();
+    
+    if (popup.type === 'text') {
+        showTextPopup();
+    } else if (popup.type === 'image') {
+        showImagePopup();
+    }
+}
+
+function showTextPopup() {
+    const overlay = document.getElementById('popup-overlay');
+    const content = document.getElementById('popup-content');
+    
+    content.innerHTML = `
+        <button class="popup-close" onclick="closePopup('text')">×</button>
+        <div style="padding: 25px 20px; text-align: left; line-height: 1.6;">
+            <h3 style="color: var(--rit-red); margin-top: 0; font-size: 1.2rem;">お知らせ</h3>
+            <p style="font-weight: bold; font-size: 0.95rem;">左上のメニューより「時刻表一覧」、「お知らせ」を実装しました！</p>
+            <p style="text-align: right; font-size: 0.8rem; color: var(--text-sub); margin-bottom: 0; margin-top: 15px;">2026/12/11</p>
+        </div>
+    `;
+    
+    overlay.style.display = 'flex';
+    // 枠外タップで閉じる
+    overlay.onclick = function(e) {
+        if (e.target === overlay) closePopup('text');
+    };
+}
+
+function showImagePopup() {
+    const overlay = document.getElementById('popup-overlay');
+    const content = document.getElementById('popup-content');
+    
+    content.innerHTML = `
+        <button id="img-popup-close" class="popup-close" style="display: none;" onclick="closePopup('image')">×</button>
+        <div style="padding: 10px; text-align: center;">
+            <img src="https://via.placeholder.com/300x250/bb002f/ffffff?text=ADVERTISEMENT" style="width: 100%; border-radius: 16px; display: block;">
+            <div id="popup-timer" style="font-size: 0.8rem; color: var(--text-sub); margin-top: 10px; font-weight: bold;">3秒後に閉じられます...</div>
+        </div>
+    `;
+    
+    overlay.style.display = 'flex';
+    overlay.onclick = null; // 枠外タップでは閉じない
+    
+    let timeLeft = 3;
+    const timerEl = document.getElementById('popup-timer');
+    const closeBtn = document.getElementById('img-popup-close');
+    
+    const interval = setInterval(() => {
+        timeLeft--;
+        if (timeLeft > 0) {
+            timerEl.innerText = `${timeLeft}秒後に閉じられます...`;
+        } else {
+            clearInterval(interval);
+            timerEl.style.display = 'none';
+            closeBtn.style.display = 'flex';
+        }
+    }, 1000);
+}
+
+function closePopup(type) {
+    if (type === 'text') {
+        sessionStorage.setItem('text_popup_seen', 'true');
+    }
+    document.getElementById('popup-overlay').style.display = 'none';
+    isPopupShowing = false;
+    // 次のポップアップがあれば表示
+    setTimeout(showNextPopup, 300);
 }
 
 // --- サイドメニュー操作 ---
@@ -330,19 +458,17 @@ function updateTimetableButtons() {
 function switchTimetable(type) {
     currentTimetable = type;
     updateTimetableButtons();
-    setBase(currentBase); // 状態を維持したままルート・テーブルを再描画
+    setBase(currentBase);
 }
 
 function setBase(base) {
     currentBase = base;
     
-    // ホームと時刻表両方のタブ色を更新
     ['home', 'tbl'].forEach(prefix => {
         document.getElementById(`base-station-${prefix}`).classList.toggle('active', base === 'station');
         document.getElementById(`base-univ-${prefix}`).classList.toggle('active', base === 'univ');
     });
     
-    // ルート選択タブ（ホーム用）の再生成
     const routeTabs = document.getElementById('route-tabs');
     const routes = masterData[currentTimetable][base];
     routeTabs.innerHTML = '';
@@ -353,7 +479,6 @@ function setBase(base) {
         return;
     }
 
-    // シャトル優先、その後番号順にソートしてタブを生成
     let sortedRoutes = sortRoutes(routes);
     sortedRoutes.forEach(route => {
         const btn = document.createElement('button');
@@ -364,9 +489,8 @@ function setBase(base) {
         routeTabs.appendChild(btn);
     });
     
-    setRoute(sortedRoutes[0].id); // 最初のルートを自動選択
+    setRoute(sortedRoutes[0].id);
 
-    // 時刻表画面を開いている場合はテーブルも再描画
     if (document.getElementById('page-timetable').classList.contains('active')) {
         renderTimetableTable();
     }
@@ -414,12 +538,13 @@ function updateHomeDisplay() {
         document.getElementById('countdown').innerHTML = `<div style="font-size:1.4rem; opacity:0.5; padding:10px;">運休中</div>`;
         document.getElementById('current-stop-detail').innerHTML = "";
         document.getElementById('joint-display-main').innerHTML = "";
+        clearLaterList();
+        document.getElementById('departed-container').innerHTML = "";
         return;
     }
     
     let upcoming = route.times.filter(t => t.time > nowStr);
     
-    // 出発済み計算
     const departedContainer = document.getElementById('departed-container');
     let departedHtml = "";
     route.times.forEach(t => {
@@ -439,6 +564,7 @@ function updateHomeDisplay() {
         document.getElementById('countdown').innerHTML = `<div style="font-size:1.4rem; opacity:0.5; padding:10px;">また明日！</div>`;
         document.getElementById('current-stop-detail').innerHTML = "";
         document.getElementById('joint-display-main').innerHTML = "";
+        clearLaterList();
     } else {
         const first = upcoming[0];
         const [h, m] = first.time.split(':');
@@ -471,6 +597,19 @@ function updateHomeDisplay() {
     }
 }
 
+// 終バス後の表示クリア用関数
+function clearLaterList() {
+    document.getElementById('time2').innerText = "終バス";
+    document.getElementById('stop2').innerHTML = "";
+    document.getElementById('diff2').innerText = "";
+    document.getElementById('joint-display-2').innerHTML = "";
+    
+    document.getElementById('time3').innerText = "--:--";
+    document.getElementById('stop3').innerHTML = "";
+    document.getElementById('diff3').innerText = "";
+    document.getElementById('joint-display-3').innerHTML = "";
+}
+
 // --- 時刻表一覧のテーブル生成ロジック ---
 function renderTimetableTable() {
     const container = document.getElementById('table-container');
@@ -482,15 +621,11 @@ function renderTimetableTable() {
     }
 
     let routes = sortRoutes(routesData);
-
-    // 存在する「時」を抽出してソート
     let hoursSet = new Set();
     routes.forEach(r => r.times.forEach(t => hoursSet.add(parseInt(t.time.split(':')[0], 10))));
     let hours = Array.from(hoursSet).sort((a, b) => a - b);
 
-    // HTML組み立て
     let html = `<table class="tt-table"><thead><tr><th class="hour-col">時</th>`;
-    
     routes.forEach(r => {
         html += `<th>${r.dest}<br><span style="font-size:0.7rem; color:var(--text-sub);">${r.stop}</span></th>`;
     });
