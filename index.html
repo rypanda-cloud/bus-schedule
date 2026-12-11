@@ -307,6 +307,7 @@ let displayInterval = null;
 // --- ポップアップ管理 ---
 let popupQueue = [];
 let isPopupShowing = false;
+let imgPopupInterval = null; // 画像ポップアップのタイマー保持用
 
 window.onload = function() { 
     init(); 
@@ -388,7 +389,7 @@ function showImagePopup() {
         <button id="img-popup-close" class="popup-close" style="display: none;" onclick="closePopup('image')">×</button>
         <div style="padding: 10px; text-align: center;">
             <a href="https://livepocket.jp/e/wanap" target="_blank" rel="noopener noreferrer">
-                <img src="./ad_image.png" alt="BOOST Song-genics WinterLive 2026" style="width: 100%; border-radius: 16px; display: block;">
+                <img src="./ad_image.png" alt="BOOST Song-genics WinterLive 2026" style="width: 100%; border-radius: 16px; display: block;" onerror="handleImageError()">
             </a>
             <div id="popup-timer" style="font-size: 0.8rem; color: var(--text-sub); margin-top: 10px; font-weight: bold;">3秒後に閉じられます...</div>
         </div>
@@ -401,16 +402,24 @@ function showImagePopup() {
     const timerEl = document.getElementById('popup-timer');
     const closeBtn = document.getElementById('img-popup-close');
     
-    const interval = setInterval(() => {
+    imgPopupInterval = setInterval(() => {
         timeLeft--;
         if (timeLeft > 0) {
             timerEl.innerText = `${timeLeft}秒後に閉じられます...`;
         } else {
-            clearInterval(interval);
+            clearInterval(imgPopupInterval);
             timerEl.style.display = 'none';
             closeBtn.style.display = 'flex';
         }
     }, 1000);
+}
+
+// 画像読み込みエラー時のハンドラー
+function handleImageError() {
+    if (imgPopupInterval) {
+        clearInterval(imgPopupInterval);
+    }
+    closePopup('image');
 }
 
 function closePopup(type) {
