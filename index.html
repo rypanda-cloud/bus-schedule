@@ -416,7 +416,7 @@ function checkPopups() {
     }
 
     // 2. 画像ポップアップ (10%の確率)
-    if (Math.random() < 0.1) {
+    if (Math.random() < 0.3) {
         popupQueue.push({ type: 'image' });
     }
 
@@ -474,7 +474,7 @@ function showImagePopup() {
     overlay.style.display = 'flex';
     overlay.onclick = null; // 枠外タップでは閉じない
     
-    let timeLeft = 3;
+    let timeLeft = 5;
     const timerEl = document.getElementById('popup-timer');
     const closeBtn = document.getElementById('img-popup-close');
     
