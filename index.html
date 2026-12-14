@@ -5,10 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>BKC MINAKUSA BUS GUIDE</title>
     
+    <!-- PWA用設定 -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#bb002f">
+    
+    <!-- iOS用設定 -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="立命バス">
-    <link rel="apple-touch-icon" href="https://via.placeholder.com/192/bb002f/ffffff?text=BUS">
+    <meta name="apple-mobile-web-app-title" content="BKC BUS">
+    <link rel="apple-touch-icon" href="busicon192.png">
 
     <style>
         :root {
@@ -68,7 +73,6 @@
             background: var(--card-bg); backdrop-filter: blur(20px); z-index: 1000;
             transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             box-shadow: 5px 0 25px rgba(0,0,0,0.1); padding-top: env(safe-area-inset-top);
-            overflow-y: auto;
         }
         #sidebar.open { left: 0; }
         .sidebar-header { padding: 20px; font-weight: 900; font-size: 1.2rem; color: var(--rit-red); border-bottom: 1px solid rgba(0,0,0,0.05); }
@@ -138,6 +142,12 @@
             from { opacity: 0; transform: scale(0.8); }
             to { opacity: 1; transform: scale(1); }
         }
+
+        /* アプリ化方法（フローチャート）用スタイル */
+        .step-item { display: flex; align-items: flex-start; margin-bottom: 18px; }
+        .step-num { background: var(--rit-red); color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: 900; font-size: 0.85rem; margin-right: 12px; flex-shrink: 0; margin-top: 2px; }
+        #install-android .step-num { background: var(--shuttle-green); }
+        .step-text { font-size: 0.95rem; line-height: 1.6; color: var(--text-main); }
     </style>
 </head>
 <body>
@@ -148,6 +158,7 @@
     <div class="sidebar-header">MENU</div>
     <div class="menu-item" onclick="navigate('home')">ホーム</div>
     <div class="menu-item" onclick="navigate('timetable')">時刻表一覧</div>
+    <div class="menu-item" onclick="navigate('install')">アプリ化方法</div>
     <div class="menu-item" onclick="navigate('notice')">お知らせ</div>
     <div class="menu-item" onclick="navigate('terms')">利用規約</div>
 </div>
@@ -229,10 +240,60 @@
         <div id="table-container" class="card table-card"></div>
     </div>
 
-    <!-- ======== ページ3：お知らせ ======== -->
+    <!-- ======== ページ3：アプリ化方法 ======== -->
+    <div id="page-install" class="page">
+        <div class="section-label">お使いのスマートフォンを選択</div>
+        <div class="tabs">
+            <button id="tab-ios" class="tab-btn active" onclick="switchInstallTab('ios')">iPhone (Safari)</button>
+            <button id="tab-android" class="tab-btn" onclick="switchInstallTab('android')">Android (Chrome)</button>
+        </div>
+        
+        <div class="card" id="install-ios" style="text-align: left; padding: 25px 20px;">
+            <h3 style="color: var(--rit-red); margin-top: 0; margin-bottom: 20px; font-size: 1.1rem;">iPhoneでの追加手順</h3>
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-text">画面下部の <b>共有ボタン</b>（四角から上矢印が飛び出ているマーク）をタップします。</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-text">メニューを少し下にスクロールし、<b>「ホーム画面に追加」</b>をタップします。</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-text">画面右上の<b>「追加」</b>をタップすると、ホーム画面にアプリとして追加されます！</div>
+            </div>
+        </div>
+
+        <div class="card" id="install-android" style="text-align: left; padding: 25px 20px; display: none;">
+            <h3 style="color: var(--shuttle-green); margin-top: 0; margin-bottom: 20px; font-size: 1.1rem;">Androidでの追加手順</h3>
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-text">画面下部に<b>「ホーム画面に追加」</b>という案内が出た場合は、それをタップします。</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-text">案内が出ない場合は、画面右上の <b>メニューボタン</b>（︙）をタップします。</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-text">メニューから<b>「ホーム画面に追加」</b>を選び、<b>「追加」</b>をタップすると完了です！</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======== ページ4：お知らせ ======== -->
     <div id="page-notice" class="page">
+        <div class="card" style="text-align: left; line-height: 1.8; margin-bottom: 15px;">
+            <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 0;">アプリ化について</h2>
+            <p style="font-size: 0.95rem;">
+                当サイトをアプリ化いたしました！<br>
+                スマホのホーム画面に追加していただくことで、検索する手間なくすぐにお開きいただけます。Web上で動作するためデータ容量も軽く、手軽にお使いいただけます。<br>
+                設定手順はメニューの<a href="#" onclick="navigate('install'); return false;" style="color: var(--bus-blue); font-weight: bold; text-decoration: underline;">アプリ化方法</a>よりご覧ください。
+            </p>
+        </div>
+
         <div class="card" style="text-align: left; line-height: 1.8;">
-            <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 0;">お知らせ</h2>
+            <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 0;">管理人より</h2>
             <p style="font-size: 0.95rem;">
                 当ウェブサイトをご利用いただきありがとうございます！<br>
                 管理人のオーガです！<br>
@@ -248,75 +309,67 @@
         </div>
     </div>
 
-    <!-- ======== ページ4：利用規約 ======== -->
+    <!-- ======== ページ5：利用規約 ======== -->
     <div id="page-terms" class="page">
-        <div class="card" style="text-align: left; line-height: 1.8; font-size: 0.85rem;">
-            <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 0;">利用規約・免責事項・プライバシーポリシー</h2>
-            <p>本規約は、BKC MINAKUSA BUS GUIDE（以下「本サービス」といいます）の利用条件および個人情報の取り扱いについて定めるものです。本サービスをご利用いただく前に、以下の内容を必ずお読みください。本サービスを利用された場合、本規約に同意したものとみなします。</p>
+        <div class="card" style="text-align: left; line-height: 1.8; font-size: 0.9rem;">
+            <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 0; text-align: center;">利用規約・免責事項<br>プライバシーポリシー</h2>
+            <p style="margin-top: 15px;">本規約は、BKC BUS GUIDE（以下「本サービス」といいます）の利用条件および個人情報の取り扱いについて定めるものです。本サービスをご利用いただく前に、以下の内容を必ずお読みください。本サービスを利用された場合、本規約に同意したものとみなします。</p>
             
-            <hr style="border: none; border-top: 1px dashed rgba(0,0,0,0.1); margin: 20px 0;">
-            
-            <h3 style="font-size: 1rem; color: var(--text-main); border-left: 4px solid var(--rit-red); padding-left: 8px;">第1条（本サービスについて）</h3>
-            <ol style="padding-left: 20px; margin-bottom: 20px;">
-                <li>本サービスは、立命館大学びわこ・くさつキャンパス（BKC）JR南草津駅間を運行するバスの時刻表情報を分かりやすく閲覧することを目的として、有志の学生が個人で開発・運営する<strong>非公式のWebアプリケーション</strong>です。</li>
+            <h3 style="color: var(--bus-blue); font-size: 1.05rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 5px; margin-top: 25px;">第1条（本サービスについて）</h3>
+            <ol style="padding-left: 20px; margin-top: 10px;">
+                <li style="margin-bottom: 8px;">本サービスは、立命館大学びわこ・くさつキャンパス（BKC）JR南草津駅間を運行するバスの時刻表情報を分かりやすく閲覧することを目的として、有志の学生が個人で開発・運営する<b>非公式のWebアプリケーション</b>です。</li>
                 <li>本サービスは、立命館大学、各バス事業者（近江鉄道バス、帝産湖南交通など）、その他関係機関とは一切関係ありません。本サービスに関するお問い合わせを大学やバス事業者へ行うことはお控えください。</li>
             </ol>
 
-            <h3 style="font-size: 1rem; color: var(--text-main); border-left: 4px solid var(--rit-red); padding-left: 8px;">第2条（免責事項）</h3>
-            <ol style="padding-left: 20px; margin-bottom: 20px;">
-                <li><strong>情報の正確性について</strong><br>本サービスに掲載されている時刻表、運行系統、所要時間等の情報は、公開情報をもとに作成しておりますが、その正確性、完全性、最新性を保証するものではありません。</li>
-                <li><strong>ダイヤ改正・遅延・運休等について</strong><br>道路状況による遅延、悪天候や事故による運休、臨時ダイヤの運行、急なダイヤ改正等により、本サービスの表示と実際の運行状況が異なる場合があります。必ずバス停の掲示や各バス事業者の公式情報もあわせてご確認ください。</li>
-                <li><strong>損害の免責</strong><br>本サービスの利用、または利用できなかったこと（誤表示によるバスの乗り遅れ、授業・試験への遅刻、機会損失等を含むがこれらに限られない）によって生じた一切の損害について、運営者は理由の如何を問わず責任を負いません。</li>
-                <li><strong>サービスの変更・停止</strong><br>運営者は、利用者への事前の通知なく、本サービスの内容の変更、一時中断、または提供の終了を行うことができるものとします。</li>
+            <h3 style="color: var(--bus-blue); font-size: 1.05rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 5px; margin-top: 25px;">第2条（免責事項）</h3>
+            <ol style="padding-left: 20px; margin-top: 10px;">
+                <li style="margin-bottom: 8px;"><b>情報の正確性について</b><br>本サービスに掲載されている時刻表、運行系統、所要時間等の情報は、公開情報をもとに作成しておりますが、その正確性、完全性、最新性を保証するものではありません。</li>
+                <li style="margin-bottom: 8px;"><b>ダイヤ改正・遅延・運休等について</b><br>道路状況による遅延、悪天候や事故による運休、臨時ダイヤの運行、急なダイヤ改正等により、本サービスの表示と実際の運行状況が異なる場合があります。必ずバス停の掲示や各バス事業者の公式情報もあわせてご確認ください。</li>
+                <li style="margin-bottom: 8px;"><b>損害の免責</b><br>本サービスの利用、または利用できなかったこと（誤表示によるバスの乗り遅れ、授業・試験への遅刻、機会損失等を含むがこれらに限られない）によって生じた一切の損害について、運営者は理由の如何を問わず責任を負いません。</li>
+                <li><b>サービスの変更・停止</b><br>運営者は、利用者への事前の通知なく、本サービスの内容の変更、一時中断、または提供の終了を行うことができるものとします。</li>
             </ol>
 
-            <h3 style="font-size: 1rem; color: var(--text-main); border-left: 4px solid var(--rit-red); padding-left: 8px;">第3条（禁止事項）</h3>
+            <h3 style="color: var(--bus-blue); font-size: 1.05rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 5px; margin-top: 25px;">第3条（禁止事項）</h3>
             <p>利用者は、本サービスの利用にあたり、以下の行為をしてはなりません。</p>
-            <ol style="padding-left: 20px; margin-bottom: 20px;">
-                <li>本サービスのサーバーやネットワークに過度な負荷をかける行為、または運営を妨害する行為</li>
-                <li>本サービスのプログラムやデータを無断で複製、改変、解析（リバースエンジニアリング等）、再配布する行為</li>
-                <li>法令または公序良俗に反する行為</li>
+            <ol style="padding-left: 20px; margin-top: 10px;">
+                <li style="margin-bottom: 8px;">本サービスのサーバーやネットワークに過度な負荷をかける行為、または運営を妨害する行為</li>
+                <li style="margin-bottom: 8px;">本サービスのプログラムやデータを無断で複製、改変、解析（リバースエンジニアリング等）、再配布する行為</li>
+                <li style="margin-bottom: 8px;">法令または公序良俗に反する行為</li>
                 <li>その他、運営者が不適切と判断する行為</li>
             </ol>
 
-            <h3 style="font-size: 1rem; color: var(--text-main); border-left: 4px solid var(--rit-red); padding-left: 8px;">第4条（広告の掲載および外部リンクについて）</h3>
-            <ol style="padding-left: 20px; margin-bottom: 20px;">
-                <li>本サービスでは、運営維持のために地域の店舗・企業等の広告やクーポン情報、外部サイトへのリンクを掲載する場合があります。</li>
+            <h3 style="color: var(--bus-blue); font-size: 1.05rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 5px; margin-top: 25px;">第4条（広告の掲載および外部リンクについて）</h3>
+            <ol style="padding-left: 20px; margin-top: 10px;">
+                <li style="margin-bottom: 8px;">本サービスでは、運営維持のために地域の店舗・企業等の広告やクーポン情報、外部サイトへのリンクを掲載する場合があります。</li>
                 <li>広告内容、リンク先のWebサイト、および広告主が提供する商品・サービス・特典等に関する責任は各広告主・運営元に帰属し、本サービスの運営者はその内容や利用に伴うトラブルについて一切の責任を負いません。</li>
             </ol>
 
-            <h3 style="font-size: 1rem; color: var(--text-main); border-left: 4px solid var(--rit-red); padding-left: 8px;">第5条（知的財産権）</h3>
-            <p style="margin-bottom: 20px;">本サービスを構成するプログラム、デザイン、独自のテキスト等に関する著作権その他の知的財産権は、運営者または正当な権利を有する第三者に帰属します。</p>
+            <h3 style="color: var(--bus-blue); font-size: 1.05rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 5px; margin-top: 25px;">第5条（知的財産権）</h3>
+            <p>本サービスを構成するプログラム、デザイン、独自のテキスト等に関する著作権その他の知的財産権は、運営者または正当な権利を有する第三者に帰属します。</p>
 
-            <hr style="border: none; border-top: 1px dashed rgba(0,0,0,0.1); margin: 20px 0;">
+            <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 40px; text-align: center;">プライバシーポリシー</h2>
+            
+            <h3 style="color: var(--bus-blue); font-size: 1.05rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 5px; margin-top: 25px;">1. 個人情報の収集について</h3>
+            <p>本サービスは、氏名、学籍番号、メールアドレス、位置情報（GPS）などの<b>個人を特定できる情報を収集・保存する機能を有していません</b>。</p>
 
-            <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 0;">プライバシーポリシー</h2>
+            <h3 style="color: var(--bus-blue); font-size: 1.05rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 5px; margin-top: 25px;">2. アクセス解析ツールの利用について</h3>
+            <p>本サービスでは、利用状況の把握やサービス改善、広告効果の測定を目的として、アクセス解析ツールを利用する場合があります。<br>これらのツールはトラフィックデータの収集のためにCookie（クッキー）や匿名化された識別子を使用することがありますが、個人を特定する情報は含まれません。利用者はブラウザの設定によりCookieを無効にすることで収集を拒否することができます。</p>
 
-            <h3 style="font-size: 1rem; color: var(--text-main); border-left: 4px solid var(--rit-red); padding-left: 8px;">1. 個人情報の収集について</h3>
-            <p style="margin-bottom: 20px;">本サービスは、氏名、学籍番号、メールアドレス、位置情報（GPS）などの<strong>個人を特定できる情報を収集・保存する機能を有していません</strong>。</p>
+            <h3 style="color: var(--bus-blue); font-size: 1.05rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 5px; margin-top: 25px;">3. プライバシーポリシーの変更</h3>
+            <p>本ポリシーの内容は、法令の改正や本サービスの機能追加等に応じて、事前の予告なく変更されることがあります。変更後のプライバシーポリシーは、本サービス上に掲載した時点から効力を生じるものとします。</p>
 
-            <h3 style="font-size: 1rem; color: var(--text-main); border-left: 4px solid var(--rit-red); padding-left: 8px;">2. アクセス解析ツールの利用について</h3>
-            <p style="margin-bottom: 20px;">本サービスでは、利用状況の把握やサービス改善、広告効果の測定を目的として、アクセス解析ツールを利用する場合があります。<br>これらのツールはトラフィックデータの収集のためにCookie（クッキー）や匿名化された識別子を使用することがありますが、個人を特定する情報は含まれません。利用者はブラウザの設定によりCookieを無効にすることで収集を拒否することができます。</p>
-
-            <h3 style="font-size: 1rem; color: var(--text-main); border-left: 4px solid var(--rit-red); padding-left: 8px;">3. プライバシーポリシーの変更</h3>
-            <p style="margin-bottom: 20px;">本ポリシーの内容は、法令の改正や本サービスの機能追加等に応じて、事前の予告なく変更されることがあります。変更後のプライバシーポリシーは、本サービス上に掲載した時点から効力を生じるものとします。</p>
-
-            <hr style="border: none; border-top: 1px dashed rgba(0,0,0,0.1); margin: 20px 0;">
-
-            <h3 style="font-size: 1rem; color: var(--text-main); border-left: 4px solid var(--rit-red); padding-left: 8px;">第6条（規約の変更・準拠法）</h3>
-            <ol style="padding-left: 20px; margin-bottom: 20px;">
-                <li>運営者は、必要と判断した場合には、利用者に通知することなくいつでも本規約を変更できるものとします。</li>
+            <h3 style="color: var(--bus-blue); font-size: 1.05rem; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 5px; margin-top: 40px;">第6条（規約の変更・準拠法）</h3>
+            <ol style="padding-left: 20px; margin-top: 10px;">
+                <li style="margin-bottom: 8px;">運営者は、必要と判断した場合には、利用者に通知することなくいつでも本規約を変更できるものとします。</li>
                 <li>本規約の解釈にあたっては、日本法を準拠法とします。</li>
             </ol>
 
-            <hr style="border: none; border-top: 1px dashed rgba(0,0,0,0.1); margin: 20px 0;">
-
-            <div style="background: rgba(0,0,0,0.03); padding: 15px; border-radius: 12px;">
-                <p style="margin: 0 0 10px; font-weight: bold;">【運営者情報・お問い合わせ】</p>
-                <ul style="list-style: none; padding: 0; margin: 0; line-height: 1.6;">
-                    <li>サービス名：BKC MINAKUSA BUS GUIDE</li>
+            <div style="background: rgba(0,0,0,0.03); padding: 15px; border-radius: 12px; margin-top: 30px; font-size: 0.85rem;">
+                <b style="display: block; margin-bottom: 10px;">【運営者情報・お問い合わせ】</b>
+                <ul style="padding-left: 20px; margin: 0;">
+                    <li>サービス名：BKC BUS GUIDE</li>
                     <li>運営者：立命館大学 1回生 ドラ</li>
-                    <li>お問い合わせ先：<a href="mailto:bkc-busguide26@leto.eonet.ne.jp" style="color: var(--bus-blue); text-decoration: none;">bkc-busguide26@leto.eonet.ne.jp</a></li>
+                    <li>お問い合わせ先：<a href="mailto:bkc-busguide26@leto.eonet.ne.jp" style="color: var(--bus-blue);">bkc-busguide26@leto.eonet.ne.jp</a></li>
                     <li>制定日：2026年 12月 14日</li>
                 </ul>
             </div>
@@ -326,6 +379,19 @@
 </div>
 
 <script>
+// --- PWA Service Worker 登録 ---
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(registration => {
+        console.log('ServiceWorker registration successful');
+      })
+      .catch(err => {
+        console.log('ServiceWorker registration failed: ', err);
+      });
+  });
+}
+
 // --- 祝日判定 ---
 const holidays2026 = ["2026-01-01", "2026-01-02", "2026-01-12", "2026-02-11", "2026-02-23", "2026-03-20", "2026-04-29", "2026-05-03", "2026-05-04", "2026-05-05", "2026-05-06", "2026-07-20", "2026-08-11", "2026-09-21", "2026-09-22", "2026-09-23", "2026-10-12", "2026-11-03", "2026-11-23"];
 function isHoliday(date) { 
@@ -384,6 +450,7 @@ let displayInterval = null;
 // --- ポップアップ管理 ---
 let popupQueue = [];
 let isPopupShowing = false;
+let imgPopupInterval = null; // 画像ポップアップのタイマー保持用
 
 window.onload = function() { 
     init(); 
@@ -407,16 +474,17 @@ function init() {
 
 // --- ポップアップロジック ---
 function checkPopups() {
-    // 1. テキストポップアップ (2026/12/18 23:59:59 まで表示)
-    const textPopupEndDate = new Date('2026-12-18T23:59:59');
+    // 1. テキストポップアップ (2026/12/26 23:59:59 まで表示)
+    const textPopupEndDate = new Date('2026-12-26T23:59:59');
     if (new Date() <= textPopupEndDate) {
+        // セッション中1回のみ表示
         if (!sessionStorage.getItem('text_popup_seen')) {
             popupQueue.push({ type: 'text' });
         }
     }
 
-    // 2. 画像ポップアップ (10%の確率)
-    if (Math.random() < 0.1) {
+    // 2. 画像ポップアップ (30%の確率)
+    if (Math.random() < 0.3) {
         popupQueue.push({ type: 'image' });
     }
 
@@ -440,19 +508,21 @@ function showTextPopup() {
     const overlay = document.getElementById('popup-overlay');
     const content = document.getElementById('popup-content');
     
-    // 背景を暗くして白文字を目立たせる
+    // 白文字が読めるように、テキストポップアップ時のみ背景を暗くする
     content.style.background = 'rgba(30, 41, 59, 0.95)';
     
     content.innerHTML = `
-        <button class="popup-close" style="color: white;" onclick="closePopup('text')">×</button>
+        <button class="popup-close" style="color: #ffffff; background: rgba(255,255,255,0.2);" onclick="closePopup('text')">×</button>
         <div style="padding: 25px 20px; text-align: left; line-height: 1.6;">
             <h3 style="color: var(--rit-red); margin-top: 0; font-size: 1.2rem;">お知らせ</h3>
-            <p style="font-weight: bold; font-size: 0.95rem; color: white;">左上のメニューより「時刻表一覧」、「お知らせ」を実装しました！</p>
-            <p style="text-align: right; font-size: 0.8rem; color: white; margin-bottom: 0; margin-top: 15px;">2026/12/11</p>
+            <p style="font-weight: bold; font-size: 0.95rem; color: #ffffff;">左上のメニューより「時刻表一覧」、「お知らせ」を実装しました！</p>
+            <p style="font-weight: bold; font-size: 0.95rem; margin-top: 10px; color: #ffffff;">アプリ化しました！くわしくはお知らせをご覧ください。</p>
+            <p style="text-align: right; font-size: 0.8rem; color: rgba(255,255,255,0.7); margin-bottom: 0; margin-top: 15px;">2026/12/12</p>
         </div>
     `;
     
     overlay.style.display = 'flex';
+    // 枠外タップで閉じる
     overlay.onclick = function(e) {
         if (e.target === overlay) closePopup('text');
     };
@@ -462,36 +532,44 @@ function showImagePopup() {
     const overlay = document.getElementById('popup-overlay');
     const content = document.getElementById('popup-content');
     
-    // 背景を元に戻す
+    // 画像ポップアップ時は背景色を元のカード色に戻す
     content.style.background = 'var(--card-bg)';
     
     content.innerHTML = `
         <button id="img-popup-close" class="popup-close" style="display: none;" onclick="closePopup('image')">×</button>
         <div style="padding: 10px; text-align: center;">
             <a href="https://livepocket.jp/e/wanap" target="_blank" rel="noopener noreferrer">
-                <img src="./ad_image.png" alt="BOOST Song-genics WinterLive 2026" style="width: 100%; border-radius: 16px; display: block;">
+                <img src="./ad_image.png" alt="BOOST Song-genics WinterLive 2026" style="width: 100%; border-radius: 16px; display: block;" onerror="handleImageError()">
             </a>
-            <div id="popup-timer" style="font-size: 0.8rem; color: var(--text-sub); margin-top: 10px; font-weight: bold;">3秒後に閉じられます...</div>
+            <div id="popup-timer" style="font-size: 0.8rem; color: var(--text-sub); margin-top: 10px; font-weight: bold;">5秒後に閉じられます...</div>
         </div>
     `;
     
     overlay.style.display = 'flex';
     overlay.onclick = null; // 枠外タップでは閉じない
     
-    let timeLeft = 3;
+    let timeLeft = 5;
     const timerEl = document.getElementById('popup-timer');
     const closeBtn = document.getElementById('img-popup-close');
     
-    const interval = setInterval(() => {
+    imgPopupInterval = setInterval(() => {
         timeLeft--;
         if (timeLeft > 0) {
             timerEl.innerText = `${timeLeft}秒後に閉じられます...`;
         } else {
-            clearInterval(interval);
+            clearInterval(imgPopupInterval);
             timerEl.style.display = 'none';
             closeBtn.style.display = 'flex';
         }
     }, 1000);
+}
+
+// 画像読み込みエラー時のハンドラー
+function handleImageError() {
+    if (imgPopupInterval) {
+        clearInterval(imgPopupInterval);
+    }
+    closePopup('image');
 }
 
 function closePopup(type) {
@@ -500,6 +578,7 @@ function closePopup(type) {
     }
     document.getElementById('popup-overlay').style.display = 'none';
     isPopupShowing = false;
+    // 次のポップアップがあれば表示
     setTimeout(showNextPopup, 300);
 }
 
@@ -526,6 +605,17 @@ function navigate(pageId) {
     } else if (pageId === 'timetable') {
         renderTimetableTable();
     }
+}
+
+// --- アプリ化方法タブ切り替え ---
+function switchInstallTab(os) {
+    document.getElementById('tab-ios').classList.remove('active');
+    document.getElementById('tab-android').classList.remove('active');
+    document.getElementById('install-ios').style.display = 'none';
+    document.getElementById('install-android').style.display = 'none';
+    
+    document.getElementById('tab-' + os).classList.add('active');
+    document.getElementById('install-' + os).style.display = 'block';
 }
 
 // --- タブ・状態操作 ---
@@ -679,6 +769,7 @@ function updateHomeDisplay() {
     }
 }
 
+// 終バス後の表示クリア用関数
 function clearLaterList() {
     document.getElementById('time2').innerText = "終バス";
     document.getElementById('stop2').innerHTML = "";
