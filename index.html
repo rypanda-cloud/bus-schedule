@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
-<script defer src="/_vercel/insights/script.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>BKC MINAKUSA BUS GUIDE</title>
     
+    <!-- Vercel Web Analytics -->
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+
     <!-- PWA用設定 -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#bb002f">
@@ -300,7 +302,7 @@
             <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 0;">管理人より</h2>
             <p style="font-size: 0.95rem;">
                 当ウェブサイトをご利用いただきありがとうございます！<br>
-                管理人のドラです！<br>
+                管理人のオーガです！<br>
                 ご意見、相談等ありましたら以下のメールアドレスまでお願い致します。
             </p>
             <p style="font-weight: 900; word-break: break-all; margin: 25px 0;">
@@ -369,10 +371,10 @@
             </ol>
 
             <div style="background: rgba(0,0,0,0.03); padding: 15px; border-radius: 12px; margin-top: 30px; font-size: 0.85rem;">
-                <b style="display: block; margin-bottom: 10px;">【運営者情報・お問い合わせ】</b>
+                <b style="display: block; margin-bottom: 10px;">【管理者情報・お問い合わせ】</b>
                 <ul style="padding-left: 20px; margin: 0;">
                     <li>サービス名：BKC BUS GUIDE</li>
-                    <li>運営者：立命館大学 1回生 ドラ</li>
+                    <li>管理者：立命館大学 1回生 オーガ</li>
                     <li>お問い合わせ先：<a href="mailto:bkc-busguide26@leto.eonet.ne.jp" style="color: var(--bus-blue);">bkc-busguide26@leto.eonet.ne.jp</a></li>
                     <li>制定日：2026年 12月 14日</li>
                 </ul>
@@ -488,7 +490,7 @@ function checkPopups() {
     }
 
     // 2. 画像ポップアップ (30%の確率)
-    if (Math.random() < 0.0) {
+    if (Math.random() < 0.3) {
         popupQueue.push({ type: 'image' });
     }
 
@@ -519,8 +521,8 @@ function showTextPopup() {
         <button class="popup-close" style="color: #ffffff; background: rgba(255,255,255,0.2);" onclick="closePopup('text')">×</button>
         <div style="padding: 25px 20px; text-align: left; line-height: 1.6;">
             <h3 style="color: var(--rit-red); margin-top: 0; font-size: 1.2rem;">お知らせ</h3>
-            <p style="font-weight: bold; font-size: 0.95rem; color: #ffffff;">・左上のメニューより「時刻表一覧」、「お知らせ」を実装しました！</p>
-            <p style="font-weight: bold; font-size: 0.95rem; margin-top: 10px; color: #ffffff;">・アプリ化しました！くわしくはお知らせをご覧ください。</p>
+            <p style="font-weight: bold; font-size: 0.95rem; color: #ffffff; margin-bottom: 8px;">・左上のメニューより「時刻表一覧」、「お知らせ」を実装しました！</p>
+            <p style="font-weight: bold; font-size: 0.95rem; color: #ffffff; margin-top: 0;">・アプリ化しました！くわしくはお知らせをご覧ください。</p>
             <p style="text-align: right; font-size: 0.8rem; color: rgba(255,255,255,0.7); margin-bottom: 0; margin-top: 15px;">2026/12/12</p>
         </div>
     `;
