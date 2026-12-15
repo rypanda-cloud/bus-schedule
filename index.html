@@ -244,7 +244,10 @@
             <button id="base-univ-tbl" class="tab-btn tbl-base-btn" onclick="setBase('univ')">立命館大学発</button>
         </div>
 
-        <div id="table-container" class="card table-card"></div>
+        <div style="text-align: right; font-size: 0.75rem; color: var(--text-sub); font-weight: bold; margin-top: 15px; padding-right: 10px;">
+            ※Rは直通シャトルバス
+        </div>
+        <div id="table-container" class="card table-card" style="margin-top: 5px;"></div>
     </div>
 
     <!-- ======== ページ3：アプリ化方法 ======== -->
@@ -288,13 +291,13 @@
         </div>
     </div>
 
-   <!-- ======== ページ：共有 ======== -->
+    <!-- ======== ページ：共有 ======== -->
     <div id="page-share" class="page">
         <div class="card" style="text-align: center; padding: 30px 20px;">
             <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 0; margin-bottom: 20px;">サイトを共有する</h2>
             
             <!-- QRコード -->
-            <img src="./バスQR.png" alt="QRコード" style="width: 150px; height: 150px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 20px;">
+            <img src="./バスQR.png" alt="QRコード" style="width: 100%; max-width: 300px; height: auto; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 20px;">
             
             <!-- リンク表示 -->
             <div style="background: rgba(0,0,0,0.05); padding: 12px; border-radius: 8px; font-size: 0.85rem; word-break: break-all; margin-bottom: 20px; color: var(--bus-blue); font-weight: bold;">
@@ -303,11 +306,11 @@
             
             <!-- アクションボタン -->
             <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-                <button onclick="copyLink()" style="flex: 1; min-width: 120px; background: var(--text-main); color: white; border: none; padding: 12px; border-radius: 25px; font-weight: bold; font-size: 0.9rem; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
-                    🔗 コピー
+                <button onclick="copyLink()" style="flex: 1; min-width: 120px; background: var(--bus-blue); color: white; border: none; padding: 12px; border-radius: 25px; font-weight: bold; font-size: 0.9rem; cursor: pointer; box-shadow: 0 4px 10px rgba(41,128,185,0.3);">
+                    コピー
                 </button>
                 <button onclick="shareSite()" style="flex: 1; min-width: 120px; background: var(--shuttle-green); color: white; border: none; padding: 12px; border-radius: 25px; font-weight: bold; font-size: 0.9rem; cursor: pointer; box-shadow: 0 4px 10px rgba(39,174,96,0.3);">
-                    📤 シェア
+                    シェア
                 </button>
             </div>
             
@@ -321,12 +324,22 @@
     <!-- ======== ページ4：お知らせ ======== -->
     <div id="page-notice" class="page">
         <div class="card" style="text-align: left; line-height: 1.8; margin-bottom: 15px;">
+            <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 0;">新機能および利用規約について</h2>
+            <p style="font-size: 0.95rem;">
+                左上のメニューより様々な機能を実装しました！ご意見や欲しい機能などありましたら、ぜひご連絡ください。<br>
+                また、利用規約を制定いたしました。利用にあたってよくお読みいただくようお願い申し上げます。
+            </p>
+            <p style="text-align: right; font-size: 0.8rem; color: var(--text-sub); margin-bottom: 0; margin-top: 15px;">2026/12/15</p>
+        </div>
+
+        <div class="card" style="text-align: left; line-height: 1.8; margin-bottom: 15px;">
             <h2 style="color: var(--rit-red); font-size: 1.2rem; margin-top: 0;">アプリ化について</h2>
             <p style="font-size: 0.95rem;">
                 当サイトをアプリ化いたしました！<br>
                 スマホのホーム画面に追加していただくことで、検索する手間なくすぐにお開きいただけます。Web上で動作するためデータ容量も軽く、手軽にお使いいただけます。<br>
                 設定手順はメニューの<a href="#" onclick="navigate('install'); return false;" style="color: var(--bus-blue); font-weight: bold; text-decoration: underline;">アプリ化方法</a>よりご覧ください。
             </p>
+            <p style="text-align: right; font-size: 0.8rem; color: var(--text-sub); margin-bottom: 0; margin-top: 15px;">2026/12/12</p>
         </div>
 
         <div class="card" style="text-align: left; line-height: 1.8;">
@@ -552,9 +565,9 @@ function showTextPopup() {
         <button class="popup-close" style="color: #ffffff; background: rgba(255,255,255,0.2);" onclick="closePopup('text')">×</button>
         <div style="padding: 25px 20px; text-align: left; line-height: 1.6;">
             <h3 style="color: var(--rit-red); margin-top: 0; font-size: 1.2rem;">お知らせ</h3>
-            <p style="font-weight: bold; font-size: 0.95rem; color: #ffffff; margin-bottom: 8px;">・左上のメニューより「時刻表一覧」、「お知らせ」を実装しました！</p>
+            <p style="font-weight: bold; font-size: 0.95rem; color: #ffffff; margin-bottom: 8px;">・左上のメニューより様々な機能を実装しました！</p>
             <p style="font-weight: bold; font-size: 0.95rem; color: #ffffff; margin-top: 0;">・アプリ化しました！くわしくはお知らせをご覧ください。</p>
-            <p style="text-align: right; font-size: 0.8rem; color: rgba(255,255,255,0.7); margin-bottom: 0; margin-top: 15px;">2026/12/12</p>
+            <p style="text-align: right; font-size: 0.8rem; color: rgba(255,255,255,0.7); margin-bottom: 0; margin-top: 15px;">2026/12/15</p>
         </div>
     `;
     
@@ -856,6 +869,7 @@ function renderTimetableTable() {
     html += `</tbody></table>`;
     container.innerHTML = html;
 }
+
 // --- 共有機能 ---
 function copyLink() {
     const url = "https://bus-schedule-lime.vercel.app/";
