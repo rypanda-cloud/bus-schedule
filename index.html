@@ -534,7 +534,7 @@ function checkPopups() {
     }
 
     // 2. 画像ポップアップ (30%の確率)
-    if (Math.random() < 1) {
+    if (Math.random() < 0) {
         popupQueue.push({ type: 'image' });
     }
 
@@ -589,7 +589,7 @@ function showImagePopup() {
         <button id="img-popup-close" class="popup-close" style="display: none;" onclick="closePopup('image')">×</button>
         <div style="padding: 10px; text-align: center;">
             <a href="https://livepocket.jp/e/wanap" target="_blank" rel="noopener noreferrer">
-                <img src="./広告募集.png" alt="BOOST Song-genics WinterLive 2026" style="width: 100%; border-radius: 16px; display: block;" onerror="handleImageError()">
+                <img src="./ad_image.png" alt="BOOST Song-genics WinterLive 2026" style="width: 100%; border-radius: 16px; display: block;" onerror="handleImageError()">
             </a>
             <div id="popup-timer" style="font-size: 0.8rem; color: var(--text-sub); margin-top: 10px; font-weight: bold;">5秒後に閉じられます...</div>
         </div>
