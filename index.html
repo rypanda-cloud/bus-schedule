@@ -97,7 +97,7 @@
         .section-label { font-size: 0.7rem; font-weight: 800; margin: 15px 0 6px 10px; color: var(--text-sub); text-transform: uppercase; letter-spacing: 1px; }
 
         .timetable-tabs { display: flex; background: rgba(0,0,0,0.1); border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 10px; }
-        .tt-btn { flex: 1; border: none; padding: 10px 4px; border-radius: 8px; font-size: 0.7rem; font-weight: bold; cursor: pointer; background: transparent; color: var(--text-sub); transition: s; }
+        .tt-btn { flex: 1; border: none; padding: 10px 4px; border-radius: 8px; font-size: 0.7rem; font-weight: bold; cursor: pointer; background: transparent; color: var(--text-sub); transition: 0.3s; }
         .tt-btn.active { background: var(--rit-red); color: white; box-shadow: 0 2px 8px rgba(187,0,47,0.3); }
 
         .tabs { display: flex; background: rgba(0,0,0,0.05); border-radius: 16px; padding: 5px; gap: 5px; backdrop-filter: blur(10px); }
@@ -589,7 +589,7 @@ function showImagePopup() {
         <button id="img-popup-close" class="popup-close" style="display: none;" onclick="closePopup('image')">×</button>
         <div style="padding: 10px; text-align: center;">
             <a href="https://livepocket.jp/e/wanap" target="_blank" rel="noopener noreferrer">
-                <img src="./広告募集.png" alt="BOOST Song-genics WinterLive 2026" style="width: 100%; border-radius: 16px; display: block;" onerror="handleImageError()">
+                <img src="./ad_image.png" alt="BOOST Song-genics WinterLive 2026" style="width: 100%; border-radius: 16px; display: block;" onerror="handleImageError()">
             </a>
             <div id="popup-timer" style="font-size: 0.8rem; color: var(--text-sub); margin-top: 10px; font-weight: bold;">5秒後に閉じられます...</div>
         </div>
